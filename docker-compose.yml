@@ -1,0 +1,25 @@
+# PostgreSQL only — run Rails on the host with `bin/dev` (recommended local workflow).
+#
+# Loads the same `.env` as Rails (dotenv-rails). The Postgres image uses POSTGRES_USER,
+# POSTGRES_PASSWORD, and POSTGRES_DB from the container environment; other keys in `.env`
+# are ignored by Postgres.
+#
+# `${POSTGRES_PORT}` is still resolved by Compose from `.env` when parsing this file.
+#
+#   docker compose up -d
+#   bin/rails db:prepare
+#   bin/dev
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: passengine-postgres
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
