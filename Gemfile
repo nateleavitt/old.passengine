@@ -26,7 +26,7 @@ gem "bcrypt", "~> 3.1.7"
 gem "pundit", "~> 2.5"
 
 # Stripe billing [https://github.com/stripe/stripe-ruby]
-gem "stripe", "~> 13.0"
+gem "stripe", "~> 19.1"
 
 # Pagination [https://github.com/ddnexus/pagy]
 gem "pagy", "~> 43.5"
