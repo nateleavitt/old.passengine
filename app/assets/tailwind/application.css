@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+/*
+ * Pointer affordance: keep UNLAYERED so this wins over Tailwind's @layer base/utilities.
+ * (Layered base rules were losing the cascade for many <a href> / <button> controls.)
+ */
+a[href]:not([aria-disabled="true"]),
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+input[type="submit"]:not(:disabled),
+input[type="button"]:not(:disabled),
+input[type="reset"]:not(:disabled),
+input[type="checkbox"],
+input[type="radio"],
+input[type="file"],
+input[type="image"],
+select:not(:disabled),
+label[for],
+summary {
+  cursor: pointer;
+}
+
+button:disabled,
+input:disabled,
+select:disabled,
+textarea:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
+}

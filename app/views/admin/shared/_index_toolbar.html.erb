@@ -1,0 +1,34 @@
+<%# locals: (route:, path_args: [], search_query:, view_mode:, base_filter:, search_placeholder:, search_label:) %>
+<% path_args = local_assigns.fetch(:path_args, []) %>
+<div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+  <%= form_with url: admin_filtered_path(route, *path_args, base_filter: base_filter, view_mode: view_mode), method: :get, class: "flex w-full flex-col gap-2 sm:max-w-xl sm:flex-row sm:items-center" do %>
+    <% if view_mode == "table" %>
+      <%= hidden_field_tag :view, "table" %>
+    <% end %>
+    <%= label_tag :q, search_label, class: "sr-only" %>
+    <%= text_field_tag :q, search_query,
+          class: "min-h-12 flex-1 rounded-2xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500",
+          placeholder: search_placeholder,
+          autocomplete: "off" %>
+    <%= submit_tag "Search", class: "min-h-12 shrink-0 cursor-pointer rounded-2xl bg-slate-900 px-5 text-sm font-semibold text-white shadow-sm hover:bg-slate-800" %>
+  <% end %>
+
+  <div class="flex flex-wrap items-center gap-2">
+    <span class="text-xs font-semibold uppercase tracking-wide text-slate-500">View</span>
+    <div class="inline-flex rounded-2xl border border-slate-300 bg-white p-1 text-sm shadow-sm">
+      <%= link_to "Cards",
+            admin_filtered_path(route, *path_args, base_filter: base_filter, view_mode: "cards"),
+            class: view_mode == "cards" ? "rounded-xl bg-slate-200 px-3 py-2 font-medium text-slate-900" : "rounded-xl px-3 py-2 text-slate-600 hover:text-slate-900" %>
+      <%= link_to "Table",
+            admin_filtered_path(route, *path_args, base_filter: base_filter, view_mode: "table"),
+            class: view_mode == "table" ? "rounded-xl bg-slate-200 px-3 py-2 font-medium text-slate-900" : "rounded-xl px-3 py-2 text-slate-600 hover:text-slate-900" %>
+    </div>
+    <%= link_to "Export CSV",
+          admin_filtered_path(route, *path_args, base_filter: base_filter, format: :csv),
+          class: "inline-flex min-h-12 items-center justify-center rounded-2xl border border-indigo-200 bg-indigo-50 px-4 text-sm font-semibold text-indigo-900 shadow-sm hover:bg-indigo-100",
+          title: "Downloads every row that matches the current search. Empty search = full list. Not limited to the current page." %>
+  </div>
+</div>
+<p class="text-xs text-slate-500">
+  CSV uses your search filters only (empty search = all). It includes every matching row, not just the page below.
+</p>

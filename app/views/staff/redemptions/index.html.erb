@@ -1,0 +1,76 @@
+<% content_for :staff_main_class, "max-w-5xl" %>
+<% content_for :title, "Redemptions · Staff" %>
+
+<div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+  <div>
+    <h1 class="text-2xl font-bold">Redemptions</h1>
+  </div>
+  <%= link_to "Redeem", new_staff_redemption_path, class: "shrink-0 self-start rounded-xl bg-emerald-500 px-3 py-2 text-sm font-semibold text-slate-950" %>
+</div>
+
+<% base_filter = { q: @search_query.presence }.compact_blank %>
+<% index_route = :staff_redemptions_path %>
+
+<% if @redemptions.empty? && @search_query.blank? %>
+  <p class="mt-8 rounded-xl border border-slate-800 bg-slate-950/60 px-4 py-6 text-sm text-slate-300">
+    No redemptions recorded at this location yet.
+  </p>
+<% else %>
+  <div class="mt-6 flex flex-col gap-4">
+    <%= render "staff/shared/index_toolbar",
+          index_route: index_route,
+          search_query: @search_query,
+          view_mode: @view_mode,
+          base_filter: base_filter,
+          search_placeholder: "Search member, program, pass code, staff name, status…",
+          search_label: "Search redemptions" %>
+
+    <% if @redemptions.empty? %>
+      <p class="rounded-xl border border-slate-800 bg-slate-950/60 px-4 py-6 text-sm text-slate-300">
+        No redemptions match <span class="text-slate-100">“<%= @search_query %>”</span>.
+        <%= link_to "Clear search", staff_clear_search_path(index_route, @view_mode), class: "font-medium text-emerald-400 hover:text-emerald-300" %>
+      </p>
+    <% elsif @view_mode == "table" %>
+      <div class="-mx-1 overflow-x-auto px-1 pb-2">
+        <table class="w-full min-w-[52rem] border-collapse text-left text-sm">
+          <thead>
+            <tr class="border-b border-slate-700 text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <th class="whitespace-nowrap py-3 pr-4">When</th>
+              <th class="whitespace-nowrap py-3 pr-4">Member</th>
+              <th class="whitespace-nowrap py-3 pr-4">Status</th>
+              <th class="whitespace-nowrap py-3 pr-4">Program</th>
+              <th class="whitespace-nowrap py-3 pr-4">Pass</th>
+              <th class="whitespace-nowrap py-3 pr-4">Location</th>
+              <th class="py-3">Redeemed by</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800">
+            <% @redemptions.each do |r| %>
+              <tr class="align-top text-slate-200">
+                <td class="whitespace-nowrap py-3 pr-4 text-slate-400"><%= l r.redeemed_at, format: :short %></td>
+                <td class="py-3 pr-4 font-medium text-white"><%= r.household_member.full_name %></td>
+                <td class="py-3 pr-4"><%= redemption_status_badge(r.status) %></td>
+                <td class="py-3 pr-4 text-slate-300"><%= r.program.name %></td>
+                <td class="py-3 pr-4 font-mono text-xs text-slate-400"><%= r.pass.public_code %></td>
+                <td class="py-3 pr-4 text-slate-300"><%= r.location.name %></td>
+                <td class="py-3 text-slate-300"><%= r.redeemed_by_user.full_name %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <ul class="space-y-2 text-sm">
+        <% @redemptions.each do |redemption| %>
+          <%= render "redemption_card", redemption: redemption %>
+        <% end %>
+      </ul>
+    <% end %>
+
+    <%= render "staff/shared/index_pagination",
+          index_route: index_route,
+          base_filter: base_filter,
+          view_mode: @view_mode,
+          pagy: @pagy %>
+  </div>
+<% end %>

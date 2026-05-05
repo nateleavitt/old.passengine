@@ -1,0 +1,76 @@
+<% content_for :staff_main_class, "max-w-5xl" %>
+<% content_for :title, "Locations · Staff" %>
+
+<h1 class="text-2xl font-bold">Your locations</h1>
+
+<% base_filter = { q: @search_query.presence }.compact_blank %>
+<% index_route = :staff_locations_path %>
+
+<% if @locations.empty? && @search_query.blank? %>
+  <p class="mt-8 rounded-xl border border-slate-800 bg-slate-950/60 px-4 py-6 text-sm text-slate-300">
+    You do not have access to any locations yet.
+  </p>
+<% else %>
+  <div class="mt-6 flex flex-col gap-4">
+    <%= render "staff/shared/index_toolbar",
+          index_route: index_route,
+          search_query: @search_query,
+          view_mode: @view_mode,
+          base_filter: base_filter,
+          search_placeholder: "Search name, city, address, status…",
+          search_label: "Search locations" %>
+
+    <% if @locations.empty? %>
+      <p class="rounded-xl border border-slate-800 bg-slate-950/60 px-4 py-6 text-sm text-slate-300">
+        No locations match <span class="text-slate-100">“<%= @search_query %>”</span>.
+        <%= link_to "Clear search", staff_clear_search_path(index_route, @view_mode), class: "font-medium text-emerald-400 hover:text-emerald-300" %>
+      </p>
+    <% elsif @view_mode == "table" %>
+      <div class="-mx-1 overflow-x-auto px-1 pb-2">
+        <table class="w-full min-w-[36rem] border-collapse text-left text-sm">
+          <thead>
+            <tr class="border-b border-slate-700 text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <th class="py-3 pr-4">Name</th>
+              <th class="py-3 pr-4">Status</th>
+              <th class="py-3 pr-4">City</th>
+              <th class="py-3">Switch</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800">
+            <% @locations.each do |loc| %>
+              <tr class="align-middle text-slate-200">
+                <td class="py-3 pr-4 font-medium text-white"><%= loc.name %></td>
+                <td class="py-3 pr-4 text-slate-300"><%= loc.status.humanize %></td>
+                <td class="py-3 pr-4 text-slate-400"><%= loc.city.presence || "—" %></td>
+                <td class="py-3">
+                  <%= button_to "Open", switch_staff_locations_path(location_id: loc.id), method: :post, class: "rounded-lg border border-emerald-500/50 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/20" %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <ul class="space-y-3">
+        <% @locations.each do |loc| %>
+          <li>
+            <%= button_to switch_staff_locations_path(location_id: loc.id), method: :post, class: "w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-4 text-left text-base font-semibold text-white hover:border-emerald-500" do %>
+              <span class="block"><%= loc.name %></span>
+              <span class="mt-1 block text-sm font-normal text-slate-400"><%= loc.status.humanize %><% if loc.city.present? %> · <%= loc.city %><% end %></span>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+
+    <%= render "staff/shared/index_pagination",
+          index_route: index_route,
+          base_filter: base_filter,
+          view_mode: @view_mode,
+          pagy: @pagy %>
+  </div>
+<% end %>
+
+<% if staff_can_add_locations? %>
+  <%= link_to "Add a new location", new_staff_location_path, class: "mt-8 block text-center text-sm font-medium text-emerald-300" %>
+<% end %>

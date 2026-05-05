@@ -1,0 +1,40 @@
+<% if program_location.errors.any? %>
+  <div class="mb-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+    <%= program_location.errors.full_messages.to_sentence %>
+  </div>
+<% end %>
+
+<div class="grid gap-4 md:grid-cols-2">
+  <div class="md:col-span-2">
+    <%= f.label :location_id, class: "block text-sm font-medium text-slate-700" %>
+    <%= f.collection_select :location_id, Location.order(:name), :id, :name, { prompt: "Select location" }, class: "mt-1 block w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500" %>
+  </div>
+  <div>
+    <%= f.label :status, class: "block text-sm font-medium text-slate-700" %>
+    <%= f.select :status, ProgramLocation.statuses.keys.map { |k| [k.humanize, k] }, {}, class: "mt-1 block w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500" %>
+  </div>
+  <div>
+    <%= f.label :age_rule_type, class: "block text-sm font-medium text-slate-700" %>
+    <%= f.select :age_rule_type, ProgramLocation.age_rule_types.keys.map { |k| [k.humanize, k] }, {}, class: "mt-1 block w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500" %>
+  </div>
+  <div>
+    <%= f.label :min_age, class: "block text-sm font-medium text-slate-700" %>
+    <%= f.number_field :min_age, class: "mt-1 block w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500" %>
+  </div>
+  <div>
+    <%= f.label :max_age, class: "block text-sm font-medium text-slate-700" %>
+    <%= f.number_field :max_age, class: "mt-1 block w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500" %>
+  </div>
+  <div class="md:col-span-2">
+    <%= f.label :eligibility_notes, class: "block text-sm font-medium text-slate-700" %>
+    <%= f.text_area :eligibility_notes, rows: 2, class: "mt-1 block w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500" %>
+  </div>
+  <div class="md:col-span-2">
+    <%= f.label :redemption_instructions, class: "block text-sm font-medium text-slate-700" %>
+    <%= f.text_area :redemption_instructions, rows: 2, class: "mt-1 block w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500" %>
+  </div>
+  <div>
+    <%= f.label :joined_at, class: "block text-sm font-medium text-slate-700" %>
+    <%= f.datetime_field :joined_at, class: "mt-1 block w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500" %>
+  </div>
+</div>

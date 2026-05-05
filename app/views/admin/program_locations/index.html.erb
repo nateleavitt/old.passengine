@@ -1,0 +1,91 @@
+<% content_for :title, "Program locations · #{@program.name}" %>
+
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <div>
+    <div class="text-sm text-slate-500"><%= link_to @program.name, admin_program_path(@program), class: "hover:text-indigo-600" %></div>
+    <h1 class="text-2xl font-bold">Participating locations</h1>
+  </div>
+  <%= link_to "Link location", new_admin_program_program_location_path(@program), class: "inline-flex min-h-12 items-center justify-center rounded-2xl bg-indigo-600 px-5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500" %>
+</div>
+
+<% base_filter = { q: @search_query.presence }.compact_blank %>
+<% index_route = :admin_program_program_locations_path %>
+
+<% if @program_locations.empty? && @search_query.blank? %>
+  <p class="mt-8 rounded-2xl border border-slate-200 bg-white px-4 py-6 text-sm text-slate-600 shadow-sm">
+    No locations linked to this program yet.
+  </p>
+<% else %>
+  <div class="mt-6 flex flex-col gap-4">
+    <%= render "admin/shared/index_toolbar",
+          route: index_route,
+          path_args: [@program],
+          search_query: @search_query,
+          view_mode: @view_mode,
+          base_filter: base_filter,
+          search_placeholder: "Search venue name, city, status, ages…",
+          search_label: "Search program locations" %>
+
+    <% if @program_locations.empty? %>
+      <p class="rounded-2xl border border-slate-200 bg-white px-4 py-6 text-sm text-slate-600 shadow-sm">
+        No locations match <span class="font-medium text-slate-900">“<%= @search_query %>”</span>.
+        <%= link_to "Clear search", admin_clear_search_path(index_route, @program, view_mode: @view_mode), class: "font-medium text-indigo-600 hover:text-indigo-500" %>
+      </p>
+    <% elsif @view_mode == "table" %>
+      <div class="-mx-1 overflow-x-auto px-1">
+        <table class="w-full min-w-[42rem] border-collapse text-left text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <th class="py-3 pr-4">Location</th>
+              <th class="py-3 pr-4">City</th>
+              <th class="py-3 pr-4">Ages</th>
+              <th class="py-3 pr-4">Status</th>
+              <th class="py-3"></th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 bg-white">
+            <% @program_locations.each do |pl| %>
+              <tr class="text-slate-700">
+                <td class="py-3 pr-4 font-medium text-slate-900"><%= pl.location.name %></td>
+                <td class="py-3 pr-4"><%= pl.location.city.presence || "—" %></td>
+                <td class="py-3 pr-4"><%= pl.min_age || "—" %>–<%= pl.max_age || "—" %> · <%= pl.age_rule_type&.humanize %></td>
+                <td class="py-3 pr-4">
+                  <span class="rounded-full bg-slate-100 px-2 py-1 text-xs font-medium"><%= pl.status %></span>
+                </td>
+                <td class="py-3">
+                  <%= link_to "Edit", edit_admin_program_program_location_path(@program, pl), class: "font-medium text-indigo-600 hover:text-indigo-500" %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <ul class="space-y-4">
+        <% @program_locations.each do |pl| %>
+          <li class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-slate-300 hover:bg-slate-50">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <div class="font-semibold text-slate-900"><%= pl.location.name %></div>
+                <div class="mt-1 text-sm text-slate-600">
+                  Ages <%= pl.min_age || "—" %>–<%= pl.max_age || "—" %> · <%= pl.age_rule_type&.humanize %>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="rounded-full bg-slate-100 px-2 py-1 text-xs font-medium"><%= pl.status %></span>
+                <%= link_to "Edit", edit_admin_program_program_location_path(@program, pl), class: "text-sm font-medium text-indigo-600 hover:text-indigo-500" %>
+              </div>
+            </div>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+
+    <%= render "admin/shared/index_pagination",
+          route: index_route,
+          path_args: [@program],
+          base_filter: base_filter,
+          view_mode: @view_mode,
+          pagy: @pagy %>
+  </div>
+<% end %>

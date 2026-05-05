@@ -1,0 +1,14 @@
+<% content_for :title, "Redeem · Staff" %>
+
+<h1 class="text-2xl font-bold">Redeem pass</h1>
+<p class="mt-2 text-slate-300">Enter the pass code shown on the family’s phone.</p>
+
+<%= form_with url: lookup_staff_redemptions_path, method: :post, class: "mt-8 space-y-4", data: { turbo: false } do %>
+  <div>
+    <%= label_tag :public_code, "Pass code", class: "block text-sm font-medium text-slate-200" %>
+    <%= text_field_tag :public_code, params[:public_code], autocomplete: "off", class: "mt-2 w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-4 text-center text-2xl font-mono uppercase tracking-widest text-white focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500" %>
+  </div>
+  <%= submit_tag "Look up", class: "w-full min-h-14 cursor-pointer rounded-2xl bg-white text-base font-semibold text-slate-900" %>
+<% end %>
+
+<%= link_to "View history", staff_redemptions_path, class: "mt-6 block text-center text-sm text-emerald-300" %>

@@ -1,0 +1,47 @@
+<% content_for :title, "Staff · #{current_location.name}" %>
+
+<h1 class="text-2xl font-bold">Staff dashboard</h1>
+<p class="mt-2 text-slate-300">Quick actions optimized for phones and tablets.</p>
+
+<%= link_to "Redeem pass", new_staff_redemption_path, class: "mt-8 flex min-h-14 items-center justify-center rounded-2xl bg-emerald-500 text-lg font-semibold text-slate-950 shadow-lg active:scale-[0.99]" %>
+
+<%= link_to "Redemptions", staff_redemptions_path, class: "mt-4 flex min-h-12 items-center justify-center rounded-2xl border border-slate-700 text-base font-semibold text-white" %>
+
+<%= link_to "Team", staff_location_staffs_path, class: "mt-4 flex min-h-12 items-center justify-center rounded-2xl border border-slate-700 text-base font-semibold text-white" %>
+
+<% if staff_can_view_purchasers? %>
+  <%= link_to "Purchasers", staff_purchasers_path, class: "mt-4 flex min-h-12 items-center justify-center rounded-2xl border border-slate-700 text-base font-semibold text-white" %>
+<% end %>
+
+<% if staff_can_add_locations? %>
+  <%= link_to "Add location", new_staff_location_path, class: "mt-4 flex min-h-12 items-center justify-center rounded-2xl border border-amber-500/50 text-base font-semibold text-amber-100" %>
+<% end %>
+
+<% if @program_locations.any? %>
+  <div class="mt-10">
+    <h2 class="text-sm font-semibold uppercase tracking-wide text-slate-400">Program rules snapshot</h2>
+    <ul class="mt-3 space-y-2 text-sm text-slate-200">
+      <% @program_locations.each do |pl| %>
+        <li class="rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-2">
+          <span class="font-medium text-white"><%= pl.program.name %></span>
+          · ages <%= pl.min_age || "—" %>–<%= pl.max_age || "—" %>
+          · <%= pl.age_rule_type&.humanize %>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>
+
+<% if @recent.any? %>
+  <div class="mt-10">
+    <h2 class="text-sm font-semibold uppercase tracking-wide text-slate-400">Latest activity</h2>
+    <ul class="mt-3 space-y-2 text-sm text-slate-200">
+      <% @recent.each do |r| %>
+        <li class="flex justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-2">
+          <span><%= r.household_member.full_name %></span>
+          <%= redemption_status_badge(r.status) %>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>

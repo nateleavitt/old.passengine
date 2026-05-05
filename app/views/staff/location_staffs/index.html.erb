@@ -1,0 +1,80 @@
+<% content_for :staff_main_class, "max-w-5xl" %>
+<% content_for :title, "Team · #{current_location.name}" %>
+
+<div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+  <div>
+    <h1 class="text-2xl font-bold">Team</h1>
+    <p class="mt-2 text-slate-300">People who can sign in to the staff portal for this location.</p>
+  </div>
+  <% if staff_can_manage_team? %>
+    <%= link_to "Add team member", new_staff_location_staff_path, class: "shrink-0 self-start rounded-xl bg-emerald-500 px-3 py-2 text-sm font-semibold text-slate-950" %>
+  <% end %>
+</div>
+
+<% base_filter = { q: @search_query.presence }.compact_blank %>
+<% index_route = :staff_location_staffs_path %>
+
+<% unless staff_can_manage_team? %>
+  <p class="mt-6 text-sm text-slate-400">Owners and managers can add people to the team.</p>
+<% end %>
+
+<% if @members.empty? && @search_query.blank? %>
+  <p class="mt-8 rounded-xl border border-slate-800 bg-slate-950/60 px-4 py-6 text-sm text-slate-300">
+    No team members yet for this location.
+  </p>
+<% else %>
+  <div class="mt-8 flex flex-col gap-4">
+    <%= render "staff/shared/index_toolbar",
+          index_route: index_route,
+          search_query: @search_query,
+          view_mode: @view_mode,
+          base_filter: base_filter,
+          search_placeholder: "Search name, email, role…",
+          search_label: "Search team" %>
+
+    <% if @members.empty? %>
+      <p class="rounded-xl border border-slate-800 bg-slate-950/60 px-4 py-6 text-sm text-slate-300">
+        No team members match <span class="text-slate-100">“<%= @search_query %>”</span>.
+        <%= link_to "Clear search", staff_clear_search_path(index_route, @view_mode), class: "font-medium text-emerald-400 hover:text-emerald-300" %>
+      </p>
+    <% elsif @view_mode == "table" %>
+      <div class="-mx-1 overflow-x-auto px-1 pb-2">
+        <table class="w-full min-w-[32rem] border-collapse text-left text-sm">
+          <thead>
+            <tr class="border-b border-slate-700 text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <th class="py-3 pr-4">Name</th>
+              <th class="py-3 pr-4">Email</th>
+              <th class="py-3">Role</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800">
+            <% @members.each do |m| %>
+              <tr class="text-slate-200">
+                <td class="py-3 pr-4 font-medium text-white">
+                  <%= m.user.full_name %>
+                  <% if m.user_id == current_user.id %>
+                    <span class="ml-1 text-sm font-normal text-slate-400">(you)</span>
+                  <% end %>
+                </td>
+                <td class="py-3 pr-4 text-slate-400"><%= m.user.email %></td>
+                <td class="py-3 text-slate-300"><%= m.role.humanize %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <ul class="space-y-3">
+        <% @members.each do |member| %>
+          <%= render "member_card", member: member %>
+        <% end %>
+      </ul>
+    <% end %>
+
+    <%= render "staff/shared/index_pagination",
+          index_route: index_route,
+          base_filter: base_filter,
+          view_mode: @view_mode,
+          pagy: @pagy %>
+  </div>
+<% end %>

@@ -1,0 +1,59 @@
+<% content_for :title, "New location · Staff" %>
+
+<h1 class="text-2xl font-bold">Add a location</h1>
+<p class="mt-2 text-slate-300">You’ll be the owner for this venue. It starts as <span class="text-white">pending</span> until a program admin activates it.</p>
+
+<%= form_with model: @location, url: staff_locations_path, class: "mt-8 space-y-4" do |f| %>
+  <% if @location.errors.any? %>
+    <div class="rounded-xl border border-red-500/40 bg-red-950/40 px-3 py-2 text-sm text-red-200">
+      <%= @location.errors.full_messages.to_sentence %>
+    </div>
+  <% end %>
+
+  <div>
+    <%= f.label :name, "Location name", class: "block text-sm font-medium text-slate-200" %>
+    <%= f.text_field :name, class: "mt-2 w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-white focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500" %>
+  </div>
+  <div>
+    <%= f.label :address_line_1, class: "block text-sm font-medium text-slate-200" %>
+    <%= f.text_field :address_line_1, class: "mt-2 w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-white focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500" %>
+  </div>
+  <div>
+    <%= f.label :address_line_2, class: "block text-sm font-medium text-slate-200" %>
+    <%= f.text_field :address_line_2, class: "mt-2 w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-white focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500" %>
+  </div>
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div>
+      <%= f.label :city, class: "block text-sm font-medium text-slate-200" %>
+      <%= f.text_field :city, class: "mt-2 w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-white focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500" %>
+    </div>
+    <div>
+      <%= f.label :state, class: "block text-sm font-medium text-slate-200" %>
+      <%= f.text_field :state, class: "mt-2 w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-white focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500" %>
+    </div>
+  </div>
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div>
+      <%= f.label :postal_code, class: "block text-sm font-medium text-slate-200" %>
+      <%= f.text_field :postal_code, class: "mt-2 w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-white focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500" %>
+    </div>
+    <div>
+      <%= f.label :country, class: "block text-sm font-medium text-slate-200" %>
+      <%= f.text_field :country, class: "mt-2 w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-white focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500" %>
+    </div>
+  </div>
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div>
+      <%= f.label :phone, class: "block text-sm font-medium text-slate-200" %>
+      <%= f.telephone_field :phone, class: "mt-2 w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-white focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500" %>
+    </div>
+    <div>
+      <%= f.label :email, "Venue email", class: "block text-sm font-medium text-slate-200" %>
+      <%= f.email_field :email, class: "mt-2 w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-white focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500" %>
+    </div>
+  </div>
+
+  <%= f.submit "Create location", class: "w-full min-h-14 cursor-pointer rounded-2xl bg-white text-base font-semibold text-slate-900" %>
+<% end %>
+
+<%= link_to "Cancel", staff_locations_path, class: "mt-6 block text-center text-sm text-slate-400" %>

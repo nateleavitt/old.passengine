@@ -1,0 +1,33 @@
+<%# locals: (index_route:, search_query:, view_mode:, base_filter:, search_placeholder:, search_label:) %>
+<div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+  <%= form_with url: staff_filtered_path(index_route, base_filter, view_mode: view_mode), method: :get, class: "flex w-full flex-col gap-2 sm:max-w-xl sm:flex-row sm:items-center" do %>
+    <% if view_mode == "table" %>
+      <%= hidden_field_tag :view, "table" %>
+    <% end %>
+    <%= label_tag :q, search_label, class: "sr-only" %>
+    <%= text_field_tag :q, search_query,
+          class: "min-h-11 flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100 placeholder:text-slate-500 focus:border-emerald-500/60 focus:outline-none focus:ring-1 focus:ring-emerald-500/40",
+          placeholder: search_placeholder,
+          autocomplete: "off" %>
+    <%= submit_tag "Search", class: "min-h-11 shrink-0 rounded-xl bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-900" %>
+  <% end %>
+
+  <div class="flex flex-wrap items-center gap-2">
+    <span class="text-xs font-semibold uppercase tracking-wide text-slate-500">View</span>
+    <div class="inline-flex rounded-lg border border-slate-700 p-0.5 text-sm">
+      <%= link_to "Cards",
+            staff_filtered_path(index_route, base_filter, view_mode: "cards"),
+            class: view_mode == "cards" ? "rounded-md bg-slate-700 px-3 py-1.5 font-medium text-white" : "rounded-md px-3 py-1.5 text-slate-400 hover:text-white" %>
+      <%= link_to "Table",
+            staff_filtered_path(index_route, base_filter, view_mode: "table"),
+            class: view_mode == "table" ? "rounded-md bg-slate-700 px-3 py-1.5 font-medium text-white" : "rounded-md px-3 py-1.5 text-slate-400 hover:text-white" %>
+    </div>
+    <%= link_to "Export CSV",
+          staff_filtered_path(index_route, base_filter, format: :csv),
+          class: "rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 text-sm font-semibold text-emerald-200 hover:bg-emerald-500/20",
+          title: "Downloads everyone who matches the current search. With no search, that is all rows in this list. Not limited to the current page." %>
+  </div>
+</div>
+<p class="text-xs text-slate-500">
+  CSV export uses your search filters only (empty search = all). It always includes every matching row, not just the page shown below.
+</p>

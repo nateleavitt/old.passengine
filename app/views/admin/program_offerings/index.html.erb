@@ -1,0 +1,85 @@
+<% content_for :title, "Offerings · #{@program.name}" %>
+
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <div>
+    <div class="text-sm text-slate-500"><%= link_to @program.name, admin_program_path(@program), class: "hover:text-indigo-600" %></div>
+    <h1 class="text-2xl font-bold">Offerings</h1>
+  </div>
+  <%= link_to "New offering", new_admin_program_program_offering_path(@program), class: "inline-flex min-h-12 items-center justify-center rounded-2xl bg-indigo-600 px-5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500" %>
+</div>
+
+<% base_filter = { q: @search_query.presence }.compact_blank %>
+<% index_route = :admin_program_program_offerings_path %>
+
+<% if @offerings.empty? && @search_query.blank? %>
+  <p class="mt-8 rounded-2xl border border-slate-200 bg-white px-4 py-6 text-sm text-slate-600 shadow-sm">
+    No offerings for this program yet.
+  </p>
+<% else %>
+  <div class="mt-6 flex flex-col gap-4">
+    <%= render "admin/shared/index_toolbar",
+          route: index_route,
+          path_args: [@program],
+          search_query: @search_query,
+          view_mode: @view_mode,
+          base_filter: base_filter,
+          search_placeholder: "Search name, billing, Stripe IDs, description…",
+          search_label: "Search offerings" %>
+
+    <% if @offerings.empty? %>
+      <p class="rounded-2xl border border-slate-200 bg-white px-4 py-6 text-sm text-slate-600 shadow-sm">
+        No offerings match <span class="font-medium text-slate-900">“<%= @search_query %>”</span>.
+        <%= link_to "Clear search", admin_clear_search_path(index_route, @program, view_mode: @view_mode), class: "font-medium text-indigo-600 hover:text-indigo-500" %>
+      </p>
+    <% elsif @view_mode == "table" %>
+      <div class="-mx-1 overflow-x-auto px-1">
+        <table class="w-full min-w-[40rem] border-collapse text-left text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <th class="py-3 pr-4">Name</th>
+              <th class="py-3 pr-4">Billing</th>
+              <th class="py-3 pr-4">Price</th>
+              <th class="py-3 pr-4">Active</th>
+              <th class="py-3"></th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 bg-white">
+            <% @offerings.each do |o| %>
+              <tr class="text-slate-700">
+                <td class="py-3 pr-4 font-medium text-slate-900"><%= o.name %></td>
+                <td class="py-3 pr-4"><%= o.billing_type.humanize %></td>
+                <td class="py-3 pr-4"><%= number_to_currency(o.price_dollars) %> <%= o.currency %></td>
+                <td class="py-3 pr-4"><%= o.active? ? "Yes" : "No" %></td>
+                <td class="py-3">
+                  <%= link_to "Edit", edit_admin_program_program_offering_path(@program, o), class: "font-medium text-indigo-600 hover:text-indigo-500" %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <ul class="space-y-4">
+        <% @offerings.each do |o| %>
+          <li class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-slate-300 hover:bg-slate-50">
+            <div>
+              <div class="font-semibold text-slate-900"><%= o.name %></div>
+              <div class="text-sm text-slate-600"><%= o.billing_type.humanize %> · <%= number_to_currency(o.price_dollars) %> <%= o.currency %></div>
+              <% unless o.active? %>
+                <div class="mt-1 text-xs font-medium text-amber-700">Inactive</div>
+              <% end %>
+            </div>
+            <%= link_to "Edit", edit_admin_program_program_offering_path(@program, o), class: "text-sm font-medium text-indigo-600 hover:text-indigo-500" %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+
+    <%= render "admin/shared/index_pagination",
+          route: index_route,
+          path_args: [@program],
+          base_filter: base_filter,
+          view_mode: @view_mode,
+          pagy: @pagy %>
+  </div>
+<% end %>

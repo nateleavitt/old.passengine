@@ -1,0 +1,35 @@
+<% purchaser = enrollment.purchaser_user %>
+<li class="rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-3">
+  <div class="flex flex-wrap items-baseline justify-between gap-2">
+    <span class="font-medium text-white"><%= purchaser.full_name %></span>
+    <span class="text-slate-400"><%= enrollment.status.humanize %></span>
+  </div>
+  <div class="mt-1 text-slate-400"><%= purchaser.email %></div>
+  <div class="mt-2 text-slate-300">
+    <span class="text-slate-500">Program</span>
+    <%= enrollment.program.name %>
+  </div>
+  <div class="mt-1 text-slate-300">
+    <span class="text-slate-500">Household</span>
+    <%= enrollment.household.name %>
+  </div>
+  <% if enrollment.program_memberships.any? %>
+    <div class="mt-3 border-t border-slate-800 pt-2">
+      <div class="text-xs font-semibold uppercase tracking-wide text-slate-500">Members & passes</div>
+      <ul class="mt-2 space-y-1 text-slate-300">
+        <% enrollment.program_memberships.each do |m| %>
+          <% member = m.household_member %>
+          <% pass_count = m.passes.size %>
+          <li>
+            <%= member.full_name %>
+            <% if pass_count.positive? %>
+              <span class="text-slate-500">· <%= pass_count %> <%= "pass".pluralize(pass_count) %></span>
+            <% else %>
+              <span class="text-slate-500">· no passes yet</span>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+</li>

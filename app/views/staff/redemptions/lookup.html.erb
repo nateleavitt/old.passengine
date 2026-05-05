@@ -1,0 +1,40 @@
+<% content_for :title, "Confirm redemption · Staff" %>
+
+<h1 class="text-2xl font-bold">Pass check</h1>
+
+<% if @pass.nil? %>
+  <p class="mt-4 rounded-2xl border border-red-500/40 bg-red-950/40 px-4 py-3 text-red-100">No pass matches that code.</p>
+  <%= link_to "Try again", new_staff_redemption_path, class: "mt-6 inline-block rounded-xl border border-slate-600 px-4 py-2 text-sm" %>
+<% else %>
+  <div class="mt-4 rounded-2xl border border-slate-700 bg-slate-950/60 p-4">
+    <div class="text-sm text-slate-400">Member</div>
+    <div class="text-xl font-semibold"><%= @pass.household_member.full_name %></div>
+    <div class="mt-2 text-sm text-slate-300"><%= @pass.program.name %> · <%= @pass.pass_kind.humanize %></div>
+    <div class="mt-4 text-center text-3xl font-mono font-bold tracking-widest text-white"><%= @pass.public_code %></div>
+  </div>
+
+  <% if @validation.success? %>
+    <p class="mt-4 rounded-2xl border border-emerald-500/40 bg-emerald-950/30 px-4 py-3 text-emerald-100">Ready to approve — all rules pass.</p>
+  <% else %>
+    <p class="mt-4 rounded-2xl border border-amber-500/40 bg-amber-950/30 px-4 py-3 text-amber-100">
+      <%= safe_join(@validation.errors, tag.br) %>
+    </p>
+  <% end %>
+
+  <div class="mt-8 grid gap-3 sm:grid-cols-2">
+    <%= form_with url: staff_redemptions_path, method: :post, data: { turbo: false } do %>
+      <%= hidden_field_tag :pass_id, @pass.id %>
+      <%= hidden_field_tag :decision, "approve" %>
+      <%= submit_tag "Approve", class: "min-h-14 w-full cursor-pointer rounded-2xl bg-emerald-500 text-lg font-semibold text-slate-950 disabled:opacity-40", disabled: !@validation.success? %>
+    <% end %>
+
+    <%= form_with url: staff_redemptions_path, method: :post, data: { turbo: false } do %>
+      <%= hidden_field_tag :pass_id, @pass.id %>
+      <%= hidden_field_tag :decision, "deny" %>
+      <%= text_field_tag :denial_reason, nil, placeholder: "Reason (optional)", class: "mb-2 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" %>
+      <%= submit_tag "Deny", class: "min-h-14 w-full cursor-pointer rounded-2xl border border-red-400/60 bg-transparent text-lg font-semibold text-red-200" %>
+    <% end %>
+  </div>
+
+  <%= link_to "Scan another", new_staff_redemption_path, class: "mt-6 block text-center text-sm text-slate-300" %>
+<% end %>

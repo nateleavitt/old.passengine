@@ -1,0 +1,19 @@
+<% content_for :title, "Enrollments · PassEngine" %>
+
+<h1 class="text-2xl font-bold">Enrollments</h1>
+<p class="mt-2 text-slate-600">Stripe checkout wiring can extend these cards into live purchases.</p>
+
+<ul class="mt-6 space-y-4">
+  <% @enrollments.each do |e| %>
+    <li>
+      <%= link_to customer_enrollment_path(e), class: "block rounded-2xl border border-slate-200 bg-white p-5 shadow-lg shadow-slate-900/5 transition active:scale-[0.99]" do %>
+        <div class="font-semibold"><%= e.program.name %></div>
+        <div class="mt-1 text-sm text-slate-600"><%= e.program_offering.name %> · <%= e.status.humanize %></div>
+      <% end %>
+    </li>
+  <% end %>
+</ul>
+
+<% if @enrollments.empty? %>
+  <p class="mt-6 text-slate-600">No enrollments yet. After checkout completes, webhooks activate enrollment here.</p>
+<% end %>

@@ -1,0 +1,21 @@
+<% content_for :title, "Admin dashboard · PassEngine" %>
+
+<h1 class="text-2xl font-bold">Dashboard</h1>
+<p class="mt-2 text-slate-600">Programs you administer</p>
+
+<div class="mt-8 grid gap-4 md:grid-cols-2">
+  <% @programs.each do |program| %>
+    <%= link_to admin_program_path(program), class: "rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-indigo-200 active:scale-[0.99]" do %>
+      <div class="text-lg font-semibold"><%= program.name %></div>
+      <div class="mt-2 flex flex-wrap gap-3 text-sm text-slate-600">
+        <span><%= program.program_enrollments.count %> enrollments</span>
+        <span><%= program.program_locations.count %> locations</span>
+      </div>
+    <% end %>
+  <% end %>
+</div>
+
+<% if @programs.empty? %>
+  <p class="mt-6 text-slate-600">Create your first program to get started.</p>
+  <%= link_to "New program", new_admin_program_path, class: "mt-4 inline-flex min-h-12 items-center justify-center rounded-2xl bg-indigo-600 px-5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500" %>
+<% end %>

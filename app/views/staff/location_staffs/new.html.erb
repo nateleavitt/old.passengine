@@ -1,0 +1,57 @@
+<% content_for :title, "Add team member · #{current_location.name}" %>
+
+<h1 class="text-2xl font-bold">Add team member</h1>
+<p class="mt-2 text-slate-300">If they already have a PassEngine login, enter their email and role. Otherwise fill in name and a temporary password.</p>
+
+<% role_choices = [%w[Staff staff], %w[Manager manager]] %>
+<% role_choices << ["Owner", "owner"] if policy(current_location).assign_owner_role? %>
+
+<%= form_with model: @location_staff, url: staff_location_staffs_path, class: "mt-8 space-y-4" do |f| %>
+  <% if @location_staff.errors.any? %>
+    <div class="rounded-xl border border-red-500/40 bg-red-950/40 px-3 py-2 text-sm text-red-200">
+      <%= @location_staff.errors.full_messages.to_sentence %>
+    </div>
+  <% end %>
+
+  <div>
+    <%= f.label :email, class: "block text-sm font-medium text-slate-200" %>
+    <%= f.email_field :email, class: "mt-2 w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-white focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500" %>
+  </div>
+
+  <div>
+    <%= f.label :role, class: "block text-sm font-medium text-slate-200" %>
+    <%= f.select :role, role_choices, {}, class: "mt-2 w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-white focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500" %>
+  </div>
+
+  <div class="rounded-2xl border border-slate-800 bg-slate-950/60 p-4">
+    <p class="text-sm font-medium text-slate-200">New account (skip if email already exists)</p>
+    <div class="mt-4 grid gap-4 sm:grid-cols-2">
+      <div>
+        <%= f.label :first_name, class: "block text-sm font-medium text-slate-300" %>
+        <%= f.text_field :first_name, class: "mt-2 w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-white focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500" %>
+      </div>
+      <div>
+        <%= f.label :last_name, class: "block text-sm font-medium text-slate-300" %>
+        <%= f.text_field :last_name, class: "mt-2 w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-white focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500" %>
+      </div>
+    </div>
+    <div class="mt-4">
+      <%= f.label :phone, class: "block text-sm font-medium text-slate-300" %>
+      <%= f.telephone_field :phone, class: "mt-2 w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-white focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500" %>
+    </div>
+    <div class="mt-4 grid gap-4 sm:grid-cols-2">
+      <div>
+        <%= f.label :password, "Temporary password", class: "block text-sm font-medium text-slate-300" %>
+        <%= f.password_field :password, class: "mt-2 w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-white focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500" %>
+      </div>
+      <div>
+        <%= f.label :password_confirmation, class: "block text-sm font-medium text-slate-300" %>
+        <%= f.password_field :password_confirmation, class: "mt-2 w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-white focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500" %>
+      </div>
+    </div>
+  </div>
+
+  <%= f.submit "Add to team", class: "w-full min-h-14 cursor-pointer rounded-2xl bg-white text-base font-semibold text-slate-900" %>
+<% end %>
+
+<%= link_to "Cancel", staff_location_staffs_path, class: "mt-6 block text-center text-sm text-slate-400" %>

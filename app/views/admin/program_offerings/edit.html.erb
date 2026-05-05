@@ -1,0 +1,8 @@
+<% content_for :title, "Edit offering · #{@program.name}" %>
+
+<h1 class="text-2xl font-bold">Edit offering</h1>
+
+<%= form_with model: [:admin, @program, @offering], class: "mt-8 space-y-6" do |f| %>
+  <%= render "form", f: f, offering: @offering %>
+  <%= f.submit "Save offering", class: "min-h-12 cursor-pointer rounded-2xl bg-indigo-600 px-6 text-base font-semibold text-white hover:bg-indigo-500" %>
+<% end %>

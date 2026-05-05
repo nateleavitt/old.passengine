@@ -1,0 +1,79 @@
+<% content_for :title, "Locations · PassEngine" %>
+
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <h1 class="text-2xl font-bold">Locations</h1>
+  <%= link_to "New location", new_admin_location_path, class: "inline-flex min-h-12 items-center justify-center rounded-2xl bg-indigo-600 px-5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500" %>
+</div>
+
+<% base_filter = { q: @search_query.presence }.compact_blank %>
+<% index_route = :admin_locations_path %>
+
+<% if @locations.empty? && @search_query.blank? %>
+  <p class="mt-8 rounded-2xl border border-slate-200 bg-white px-4 py-6 text-sm text-slate-600 shadow-sm">
+    No locations yet. Create one to link programs and staff.
+  </p>
+<% else %>
+  <div class="mt-6 flex flex-col gap-4">
+    <%= render "admin/shared/index_toolbar",
+          route: index_route,
+          path_args: [],
+          search_query: @search_query,
+          view_mode: @view_mode,
+          base_filter: base_filter,
+          search_placeholder: "Search name, city, address, status, email…",
+          search_label: "Search locations" %>
+
+    <% if @locations.empty? %>
+      <p class="rounded-2xl border border-slate-200 bg-white px-4 py-6 text-sm text-slate-600 shadow-sm">
+        No locations match <span class="font-medium text-slate-900">“<%= @search_query %>”</span>.
+        <%= link_to "Clear search", admin_clear_search_path(index_route, view_mode: @view_mode), class: "font-medium text-indigo-600 hover:text-indigo-500" %>
+      </p>
+    <% elsif @view_mode == "table" %>
+      <div class="-mx-1 overflow-x-auto px-1">
+        <table class="w-full min-w-[36rem] border-collapse text-left text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <th class="py-3 pr-4">Name</th>
+              <th class="py-3 pr-4">City</th>
+              <th class="py-3 pr-4">State</th>
+              <th class="py-3 pr-4">Status</th>
+              <th class="py-3"></th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 bg-white">
+            <% @locations.each do |loc| %>
+              <tr class="text-slate-700">
+                <td class="py-3 pr-4 font-medium text-slate-900"><%= loc.name %></td>
+                <td class="py-3 pr-4"><%= loc.city.presence || "—" %></td>
+                <td class="py-3 pr-4"><%= loc.state.presence || "—" %></td>
+                <td class="py-3 pr-4"><%= loc.status.humanize %></td>
+                <td class="py-3">
+                  <%= link_to "View", admin_location_path(loc), class: "font-medium text-indigo-600 hover:text-indigo-500" %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <ul class="space-y-4">
+        <% @locations.each do |loc| %>
+          <li>
+            <%= link_to admin_location_path(loc), class: "block rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-slate-300 hover:bg-slate-50 active:scale-[0.99]" do %>
+              <div class="font-semibold text-slate-900"><%= loc.name %></div>
+              <div class="text-sm text-slate-600"><%= loc.city %>, <%= loc.state %></div>
+              <div class="mt-1 text-xs text-slate-500"><%= loc.status.humanize %></div>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+
+    <%= render "admin/shared/index_pagination",
+          route: index_route,
+          path_args: [],
+          base_filter: base_filter,
+          view_mode: @view_mode,
+          pagy: @pagy %>
+  </div>
+<% end %>

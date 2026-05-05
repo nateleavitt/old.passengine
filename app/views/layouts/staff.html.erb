@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title><%= content_for(:title) || "PassEngine · Staff" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= yield :head %>
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body class="min-h-screen bg-slate-900 text-slate-50 antialiased">
+    <% switch_locs = staff_switchable_locations.to_a %>
+    <header class="border-b border-slate-800 bg-slate-950 px-4 py-3">
+      <div class="mx-auto flex w-full max-w-5xl flex-wrap items-start justify-between gap-3">
+        <div class="min-w-0 flex-1">
+          <div class="text-xs uppercase tracking-wide text-slate-400">Location</div>
+          <% if switch_locs.size > 1 && current_location %>
+            <%= form_with url: switch_staff_locations_path, method: :post, data: { turbo: true }, class: "mt-0.5 max-w-xs" do %>
+              <%= label_tag :location_id, "Switch location", class: "sr-only" %>
+              <%= select_tag :location_id,
+                    options_for_select(switch_locs.map { |l| [l.name, l.id] }, current_location.id),
+                    id: "location_id",
+                    onchange: "this.form.requestSubmit()",
+                    class: "block w-full max-w-[16rem] cursor-pointer truncate rounded-lg border border-slate-700 bg-slate-900 py-2 pl-2 pr-9 text-base font-semibold text-white shadow-sm focus:border-emerald-500/60 focus:outline-none focus:ring-1 focus:ring-emerald-500/40 sm:max-w-xs" %>
+            <% end %>
+          <% elsif current_location %>
+            <div class="truncate text-lg font-semibold text-white"><%= current_location.name %></div>
+          <% else %>
+            <div class="text-lg font-semibold text-white">Staff</div>
+          <% end %>
+        </div>
+        <div class="flex flex-wrap items-center justify-end gap-2">
+          <% if current_user %>
+            <%= link_to "Dashboard", staff_root_path, class: "rounded-lg border border-slate-700 px-3 py-2 text-sm font-medium text-white" %>
+          <% end %>
+          <% if current_location %>
+            <%= link_to "Redeem", new_staff_redemption_path, class: "rounded-lg bg-emerald-500 px-3 py-2 text-sm font-semibold text-slate-950" %>
+          <% end %>
+          <%= button_to "Sign out", sign_out_path, method: :delete, class: "rounded-lg bg-white px-3 py-2 text-sm font-medium text-slate-900" %>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto w-full px-4 py-6 <%= content_for?(:staff_main_class) ? yield(:staff_main_class) : "max-w-xl" %>">
+      <%= render "shared/flash" %>
+      <%= yield %>
+    </main>
+  </body>
+</html>

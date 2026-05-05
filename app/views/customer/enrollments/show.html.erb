@@ -1,0 +1,21 @@
+<% content_for :title, "#{@enrollment.program.name} · PassEngine" %>
+
+<h1 class="text-2xl font-bold"><%= @enrollment.program.name %></h1>
+<p class="mt-2 text-slate-600"><%= @enrollment.program_offering.name %></p>
+
+<dl class="mt-6 space-y-2 text-sm">
+  <div class="flex justify-between gap-4">
+    <dt class="text-slate-500">Status</dt>
+    <dd class="font-medium"><%= @enrollment.status.humanize %></dd>
+  </div>
+  <div class="flex justify-between gap-4">
+    <dt class="text-slate-500">Starts</dt>
+    <dd class="font-medium"><%= @enrollment.starts_at&.then { |t| l t, format: :long } || "—" %></dd>
+  </div>
+  <div class="flex justify-between gap-4">
+    <dt class="text-slate-500">Ends</dt>
+    <dd class="font-medium"><%= @enrollment.ends_at&.then { |t| l t, format: :long } || "—" %></dd>
+  </div>
+</dl>
+
+<%= link_to "View passes", customer_passes_path, class: "mt-8 inline-flex min-h-14 w-full items-center justify-center rounded-2xl bg-indigo-600 px-5 text-base font-semibold text-white shadow-lg hover:bg-indigo-500 active:scale-[0.99] sm:w-auto" %>
